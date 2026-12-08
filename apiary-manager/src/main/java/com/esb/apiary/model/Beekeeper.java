@@ -2,19 +2,11 @@ package com.esb.apiary.model;
 
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import jakarta.persistence.*;
-
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 @Entity
-@Getter @Setter @NoArgsConstructor
 public class Beekeeper {
 
     @Id
@@ -32,6 +24,48 @@ public class Beekeeper {
     private Integer phone;
 
     @OneToMany(mappedBy = "beekeeper")
-    @JsonIgnore
     private List<Apiary> apiaries;
+
+    public Beekeeper() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Integer getPhone() {
+        return phone;
+    }
+
+    public void setPhone(Integer phone) {
+        this.phone = phone;
+    }
+
+    public List<Apiary> getApiaries() {
+        return apiaries;
+    }
+
+    public void setApiaries(List<Apiary> apiaries) {
+        this.apiaries = apiaries;
+    }
 }
