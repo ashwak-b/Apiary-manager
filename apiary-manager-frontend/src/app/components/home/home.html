@@ -1,0 +1,48 @@
+<section class="hero">
+  <h1>🐝 Apiary Manager</h1>
+  <p>Manage your beekeepers, apiaries, hives, inspections and honey harvests.</p>
+</section>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading dashboard…</p>
+} @else if (!error()) {
+  <div class="stats">
+    <a class="stat stat-link" routerLink="/beekeepers">
+      <span class="stat-value">{{ counts().beekeepers }}</span><span class="stat-label">Beekeepers</span>
+    </a>
+    <a class="stat stat-link" routerLink="/apiaries">
+      <span class="stat-value">{{ counts().apiaries }}</span><span class="stat-label">Apiaries</span>
+    </a>
+    <a class="stat stat-link" routerLink="/hives">
+      <span class="stat-value">{{ counts().hives }}</span><span class="stat-label">Hives</span>
+    </a>
+    <a class="stat stat-link" routerLink="/harvests">
+      <span class="stat-value">{{ counts().totalKg | weight: 1 }}</span><span class="stat-label">Honey harvested</span>
+    </a>
+  </div>
+
+  <section class="panel">
+    <h2>Hives not inspected in the last {{ sinceDays }} days</h2>
+    @if (toInspect().length === 0) {
+      <p class="muted">All hives are up to date. 👍</p>
+    } @else {
+      <table class="table">
+        <thead><tr><th>Code</th><th>Apiary</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          @for (h of toInspect(); track h.id) {
+            <tr>
+              <td><a [routerLink]="['/hives', h.id]">{{ h.code }}</a></td>
+              <td>{{ h.apiary.name }}</td>
+              <td><app-status-badge [value]="h.status" /></td>
+              <td class="actions">
+                <a class="btn btn-sm btn-primary" routerLink="/inspections/new" [queryParams]="{ hiveId: h.id }">Inspect now</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}

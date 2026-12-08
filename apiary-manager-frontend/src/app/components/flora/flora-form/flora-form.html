@@ -1,0 +1,42 @@
+<div class="page-head">
+  <h1>{{ editId() === null ? 'New flora' : 'Edit flora #' + editId() }}</h1>
+  <a class="btn" routerLink="/flora">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (!loadFailed()) {
+  <form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field" [class.invalid]="showErrors('name')">
+      <label for="name">Name <span class="req">*</span></label>
+      <input id="name" formControlName="name" placeholder="e.g. Thyme" />
+      @if (showErrors('name')) {
+        @let e = form.controls.name.errors;
+        @if (e?.['required'] || e?.['blank']) { <div class="error-msg">Flora name is required.</div> }
+        @if (e?.['minlength']) { <div class="error-msg">At least 2 characters.</div> }
+        @if (e?.['maxlength']) { <div class="error-msg">At most 100 characters.</div> }
+        @if (e?.['server']) { <div class="error-msg">{{ e?.['server'] }}</div> }
+      }
+      <div class="hint">Must be unique.</div>
+    </div>
+
+    <div class="field">
+      <label for="season">Blooming season</label>
+      <select id="season" formControlName="bloomingSeason">
+        <option [ngValue]="null">— Not specified —</option>
+        @for (s of seasons; track s) {
+          <option [ngValue]="s">{{ s | enumLabel }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : editId() === null ? 'Create' : 'Save changes' }}
+      </button>
+      <a class="btn" routerLink="/flora">Cancel</a>
+    </div>
+  </form>
+}

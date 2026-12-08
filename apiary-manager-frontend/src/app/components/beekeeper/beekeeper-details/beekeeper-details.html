@@ -1,0 +1,41 @@
+<div class="page-head">
+  <h1>Beekeeper details</h1>
+  <a class="btn" routerLink="/beekeepers">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (notFound()) {
+  <div class="empty-state">
+    <p>This beekeeper does not exist (it may have been deleted).</p>
+    <a class="btn btn-primary" routerLink="/beekeepers">Go to the list</a>
+  </div>
+} @else if (beekeeper(); as b) {
+  <section class="panel">
+    <div class="page-head">
+      <h2>{{ b.fullName | uppercase }}</h2>
+      <div class="actions">
+        <a class="btn" [routerLink]="['/beekeepers', b.id, 'edit']">Edit</a>
+        <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="remove()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+    <dl class="details-grid">
+      <dt>ID</dt><dd>{{ b.id }}</dd>
+      <dt>Email</dt><dd><a [href]="'mailto:' + b.email">{{ b.email }}</a></dd>
+      <dt>Phone</dt><dd>{{ b.phone ?? 'Not provided' }}</dd>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>Apiaries ({{ apiaries().length }})</h2>
+    @for (a of apiaries(); track a.id) {
+      <p><a [routerLink]="['/apiaries', a.id]">{{ a.name }}</a> <span class="muted">– {{ a.location }}</span></p>
+    } @empty {
+      <p class="muted">This beekeeper has no apiary yet.</p>
+    }
+  </section>
+}

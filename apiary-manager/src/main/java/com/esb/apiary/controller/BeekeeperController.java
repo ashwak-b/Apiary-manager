@@ -32,8 +32,14 @@ public class BeekeeperController {
     }
 
     @PostMapping
-    public ResponseEntity<Beekeeper> create(@Valid @RequestBody Beekeeper beekeeper) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(beekeeper));
+    public ResponseEntity<Beekeeper> create(@RequestBody Beekeeper beekeeper) {
+
+        System.out.println("Full name: " + beekeeper.getFullName());
+        System.out.println("Email: " + beekeeper.getEmail());
+        System.out.println("Phone: " + beekeeper.getPhone());
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.create(beekeeper));
     }
 
     @PutMapping("/{id}")

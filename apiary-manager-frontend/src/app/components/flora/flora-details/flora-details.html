@@ -1,0 +1,40 @@
+<div class="page-head">
+  <h1>Flora details</h1>
+  <a class="btn" routerLink="/flora">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (notFound()) {
+  <div class="empty-state">
+    <p>This flora does not exist.</p>
+    <a class="btn btn-primary" routerLink="/flora">Go to the list</a>
+  </div>
+} @else if (flora(); as f) {
+  <section class="panel">
+    <div class="page-head">
+      <h2>{{ f.name }}</h2>
+      <div class="actions">
+        <a class="btn" [routerLink]="['/flora', f.id, 'edit']">Edit</a>
+        <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="remove()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+    <dl class="details-grid">
+      <dt>ID</dt><dd>{{ f.id }}</dd>
+      <dt>Blooming season</dt><dd>{{ f.bloomingSeason | enumLabel: 'Not specified' }}</dd>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>Apiaries near this flora ({{ apiaries().length }})</h2>
+    @for (a of apiaries(); track a.id) {
+      <p><a [routerLink]="['/apiaries', a.id]">{{ a.name }}</a> <span class="muted">– {{ a.location }}</span></p>
+    } @empty {
+      <p class="muted">No apiary is linked to this flora yet.</p>
+    }
+  </section>
+}

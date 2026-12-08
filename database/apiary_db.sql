@@ -1,0 +1,1 @@
+CREATE DATABASE apiary_db;

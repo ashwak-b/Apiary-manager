@@ -1,0 +1,59 @@
+<div class="page-head">
+  <h1>Harvests</h1>
+  <a class="btn btn-primary" routerLink="/harvests/new">+ New harvest</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+<div class="toolbar">
+  <label>
+    From
+    <input type="date" [(ngModel)]="start" [max]="end" />
+  </label>
+  <label>
+    To
+    <input type="date" [(ngModel)]="end" [min]="start" />
+  </label>
+  <button type="button" class="btn btn-primary" (click)="applyPeriod()">Filter period</button>
+  @if (periodActive()) {
+    <button type="button" class="btn" (click)="resetPeriod()">Show all</button>
+  }
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading harvests…</p>
+} @else {
+  <!-- Parent -> child communication: the list is passed to the summary through @Input -->
+  <app-harvest-summary
+    [harvests]="harvests()"
+    [title]="periodActive() ? 'Harvests in period' : 'Harvests'"
+  />
+
+  @if (harvests().length === 0) {
+    <p class="empty-state">No harvest {{ periodActive() ? 'in this period' : 'recorded yet' }}.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Date</th><th>Hive</th><th>Apiary</th><th>Quantity</th><th>Honey type</th><th></th></tr></thead>
+        <tbody>
+          @for (h of harvests(); track h.id) {
+            <tr>
+              <td>{{ h.harvestDate | date: 'dd/MM/yyyy' }}</td>
+              <td><a [routerLink]="['/hives', h.hive.id]">{{ h.hive.code }}</a></td>
+              <td>{{ h.hive.apiary.name }}</td>
+              <td><strong>{{ h.quantityKg | weight }}</strong></td>
+              <td>{{ h.honeyType || '—' }}</td>
+              <td class="actions">
+                <a class="btn btn-sm" [routerLink]="['/harvests', h.id]">Details</a>
+                <a class="btn btn-sm" [routerLink]="['/harvests', h.id, 'edit']">Edit</a>
+                <button type="button" class="btn btn-sm btn-danger" [disabled]="deletingId() === h.id" (click)="remove(h)">
+                  {{ deletingId() === h.id ? 'Deleting…' : 'Delete' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

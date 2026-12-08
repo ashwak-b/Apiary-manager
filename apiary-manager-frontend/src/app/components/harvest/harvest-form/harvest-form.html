@@ -1,0 +1,67 @@
+<div class="page-head">
+  <h1>{{ editId() === null ? 'New harvest' : 'Edit harvest #' + editId() }}</h1>
+  <a class="btn" routerLink="/harvests">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (!loadFailed()) {
+  @if (hives().length === 0) {
+    <app-alert type="info" message="There is no living hive to harvest. Create a hive first." />
+    <a class="btn btn-primary" routerLink="/hives/new">Create a hive</a>
+  } @else {
+    <form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field" [class.invalid]="showErrors('hiveId')">
+        <label for="hive">Hive <span class="req">*</span></label>
+        <select id="hive" formControlName="hiveId">
+          <option [ngValue]="null" disabled>— Select a hive —</option>
+          @for (h of hives(); track h.id) {
+            <option [ngValue]="h.id">{{ h.code }} – {{ h.apiary.name }} ({{ h.status | enumLabel }})</option>
+          }
+        </select>
+        @if (showErrors('hiveId')) { <div class="error-msg">Please choose the harvested hive.</div> }
+        @if (editId() !== null) { <div class="hint">The hive of an existing harvest cannot be changed.</div> }
+      </div>
+
+      <div class="field" [class.invalid]="showErrors('harvestDate')">
+        <label for="date">Harvest date <span class="req">*</span></label>
+        <input id="date" type="date" formControlName="harvestDate" [max]="today" />
+        @if (showErrors('harvestDate')) {
+          @let e = form.controls.harvestDate.errors;
+          @if (e?.['required']) { <div class="error-msg">Harvest date is required.</div> }
+          @if (e?.['future']) { <div class="error-msg">The date cannot be in the future.</div> }
+        }
+      </div>
+
+      <div class="field" [class.invalid]="showErrors('quantityKg')">
+        <label for="qty">Quantity (kg) <span class="req">*</span></label>
+        <input id="qty" type="number" step="0.01" min="0.01" formControlName="quantityKg" placeholder="e.g. 12.5" />
+        @if (showErrors('quantityKg')) {
+          @let e = form.controls.quantityKg.errors;
+          @if (e?.['required']) { <div class="error-msg">Quantity is required.</div> }
+          @if (e?.['min']) { <div class="error-msg">Quantity must be greater than 0.</div> }
+          @if (e?.['max']) { <div class="error-msg">Quantity looks unrealistic (max 1000 kg per hive).</div> }
+          @if (e?.['server']) { <div class="error-msg">{{ e?.['server'] }}</div> }
+        }
+      </div>
+
+      <div class="field" [class.invalid]="showErrors('honeyType')">
+        <label for="type">Honey type</label>
+        <input id="type" formControlName="honeyType" list="honey-types" placeholder="e.g. Thyme" />
+        <datalist id="honey-types">
+          @for (t of honeyTypes; track t) { <option [value]="t"></option> }
+        </datalist>
+        @if (showErrors('honeyType')) { <div class="error-msg">At most 100 characters.</div> }
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : editId() === null ? 'Record harvest' : 'Save changes' }}
+        </button>
+        <a class="btn" routerLink="/harvests">Cancel</a>
+      </div>
+    </form>
+  }
+}

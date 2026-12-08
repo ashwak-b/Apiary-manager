@@ -1,0 +1,84 @@
+<div class="page-head">
+  <h1>Hive details</h1>
+  <a class="btn" routerLink="/hives">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (notFound()) {
+  <div class="empty-state">
+    <p>This hive does not exist.</p>
+    <a class="btn btn-primary" routerLink="/hives">Go to the list</a>
+  </div>
+} @else if (hive(); as h) {
+  <section class="panel">
+    <div class="page-head">
+      <h2>{{ h.code }} <app-status-badge [value]="h.status" /></h2>
+      <div class="actions">
+        <a class="btn" [routerLink]="['/hives', h.id, 'edit']">Edit</a>
+        <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="remove()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+    <dl class="details-grid">
+      <dt>Apiary</dt><dd><a [routerLink]="['/apiaries', h.apiary.id]">{{ h.apiary.name }}</a> ({{ h.apiary.location }})</dd>
+      <dt>Beekeeper</dt><dd>{{ h.apiary.beekeeper.fullName }}</dd>
+      <dt>Installed</dt><dd>{{ h.installDate ? (h.installDate | date: 'fullDate') : 'Unknown' }}</dd>
+    </dl>
+  </section>
+
+  <app-harvest-summary [harvests]="harvests()" title="Harvests of this hive" />
+
+  <section class="panel">
+    <div class="page-head">
+      <h2>Inspections ({{ inspections().length }})</h2>
+      @if (h.status !== 'DEAD') {
+        <a class="btn btn-sm btn-primary" routerLink="/inspections/new" [queryParams]="{ hiveId: h.id }">+ New inspection</a>
+      }
+    </div>
+    @if (inspections().length) {
+      <table class="table">
+        <thead><tr><th>Date</th><th>Health</th><th>Notes</th></tr></thead>
+        <tbody>
+          @for (i of inspections(); track i.id) {
+            <tr>
+              <td><a [routerLink]="['/inspections', i.id]">{{ i.inspectionDate | date: 'dd/MM/yyyy' }}</a></td>
+              <td><app-status-badge [value]="i.healthLevel" /></td>
+              <td>{{ i.notes || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="muted">No inspection recorded.</p>
+    }
+  </section>
+
+  <section class="panel">
+    <div class="page-head">
+      <h2>Harvests ({{ harvests().length }})</h2>
+      @if (h.status !== 'DEAD') {
+        <a class="btn btn-sm btn-primary" routerLink="/harvests/new" [queryParams]="{ hiveId: h.id }">+ New harvest</a>
+      }
+    </div>
+    @if (harvests().length) {
+      <table class="table">
+        <thead><tr><th>Date</th><th>Quantity</th><th>Honey type</th></tr></thead>
+        <tbody>
+          @for (hv of harvests(); track hv.id) {
+            <tr>
+              <td><a [routerLink]="['/harvests', hv.id]">{{ hv.harvestDate | date: 'dd/MM/yyyy' }}</a></td>
+              <td>{{ hv.quantityKg | weight }}</td>
+              <td>{{ hv.honeyType || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="muted">No harvest recorded.</p>
+    }
+  </section>
+}

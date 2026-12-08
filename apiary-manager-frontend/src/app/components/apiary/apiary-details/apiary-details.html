@@ -1,0 +1,83 @@
+<div class="page-head">
+  <h1>Apiary details</h1>
+  <a class="btn" routerLink="/apiaries">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (notFound()) {
+  <div class="empty-state">
+    <p>This apiary does not exist.</p>
+    <a class="btn btn-primary" routerLink="/apiaries">Go to the list</a>
+  </div>
+} @else if (apiary(); as a) {
+  <section class="panel">
+    <div class="page-head">
+      <h2>{{ a.name }}</h2>
+      <div class="actions">
+        <a class="btn" [routerLink]="['/apiaries', a.id, 'edit']">Edit</a>
+        <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="remove()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+    <dl class="details-grid">
+      <dt>Location</dt><dd>{{ a.location }}</dd>
+      <dt>Beekeeper</dt><dd><a [routerLink]="['/beekeepers', a.beekeeper.id]">{{ a.beekeeper.fullName }}</a></dd>
+      <dt>Hives</dt><dd>{{ hives().length }}</dd>
+      <dt>Total honey</dt><dd><strong>{{ totalKg() | weight }}</strong></dd>
+      <dt>Flora</dt>
+      <dd>
+        <div class="chips">
+          @for (f of a.flora; track f.id) {
+            <span class="chip">{{ f.name }} · {{ f.bloomingSeason | enumLabel: '?' }}</span>
+          } @empty {
+            <span class="muted">None</span>
+          }
+        </div>
+      </dd>
+    </dl>
+
+    @if (linkableFlora().length > 0) {
+      <div class="toolbar" style="margin-top: 1rem">
+        <label>
+          Link another flora
+          <select [(ngModel)]="floraToLink">
+            <option [ngValue]="null">— choose —</option>
+            @for (f of linkableFlora(); track f.id) {
+              <option [ngValue]="f.id">{{ f.name }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="btn" [disabled]="floraToLink === null || linking()" (click)="linkFlora()">
+          {{ linking() ? 'Linking…' : 'Link' }}
+        </button>
+      </div>
+    }
+  </section>
+
+  <section class="panel">
+    <div class="page-head">
+      <h2>Hives ({{ hives().length }})</h2>
+      <a class="btn btn-sm btn-primary" routerLink="/hives/new" [queryParams]="{ apiaryId: a.id }">+ Add hive</a>
+    </div>
+    @if (hives().length) {
+      <table class="table">
+        <thead><tr><th>Code</th><th>Status</th><th>Installed</th></tr></thead>
+        <tbody>
+          @for (h of hives(); track h.id) {
+            <tr>
+              <td><a [routerLink]="['/hives', h.id]">{{ h.code }}</a></td>
+              <td><app-status-badge [value]="h.status" /></td>
+              <td>{{ h.installDate ? (h.installDate | date: 'dd/MM/yyyy') : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="muted">No hive in this apiary yet.</p>
+    }
+  </section>
+}

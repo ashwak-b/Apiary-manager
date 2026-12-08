@@ -1,0 +1,35 @@
+<div class="page-head">
+  <h1>Harvest details</h1>
+  <a class="btn" routerLink="/harvests">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (notFound()) {
+  <div class="empty-state">
+    <p>This harvest does not exist.</p>
+    <a class="btn btn-primary" routerLink="/harvests">Go to the list</a>
+  </div>
+} @else if (harvest(); as h) {
+  <section class="panel">
+    <div class="page-head">
+      <h2>{{ h.quantityKg | weight }} of {{ h.honeyType || 'honey' }}</h2>
+      <div class="actions">
+        <a class="btn" [routerLink]="['/harvests', h.id, 'edit']">Edit</a>
+        <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="remove()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+    <dl class="details-grid">
+      <dt>Date</dt><dd>{{ h.harvestDate | date: 'fullDate' }}</dd>
+      <dt>Quantity</dt><dd>{{ h.quantityKg | number: '1.2-2' }} kg</dd>
+      <dt>Honey type</dt><dd>{{ h.honeyType || 'Not specified' }}</dd>
+      <dt>Hive</dt><dd><a [routerLink]="['/hives', h.hive.id]">{{ h.hive.code }}</a> <app-status-badge [value]="h.hive.status" /></dd>
+      <dt>Apiary</dt><dd><a [routerLink]="['/apiaries', h.hive.apiary.id]">{{ h.hive.apiary.name }}</a> – {{ h.hive.apiary.location }}</dd>
+      <dt>Beekeeper</dt><dd>{{ h.hive.apiary.beekeeper.fullName }}</dd>
+    </dl>
+  </section>
+}

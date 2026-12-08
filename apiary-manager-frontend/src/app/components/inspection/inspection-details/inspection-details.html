@@ -1,0 +1,33 @@
+<div class="page-head">
+  <h1>Inspection details</h1>
+  <a class="btn" routerLink="/inspections">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (notFound()) {
+  <div class="empty-state">
+    <p>This inspection does not exist.</p>
+    <a class="btn btn-primary" routerLink="/inspections">Go to the list</a>
+  </div>
+} @else if (inspection(); as i) {
+  <section class="panel">
+    <div class="page-head">
+      <h2>Inspection #{{ i.id }} – {{ i.inspectionDate | date: 'longDate' }}</h2>
+      <div class="actions">
+        <a class="btn" [routerLink]="['/inspections', i.id, 'edit']">Edit</a>
+        <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="remove()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+    <dl class="details-grid">
+      <dt>Hive</dt><dd><a [routerLink]="['/hives', i.hive.id]">{{ i.hive.code }}</a> <app-status-badge [value]="i.hive.status" /></dd>
+      <dt>Apiary</dt><dd><a [routerLink]="['/apiaries', i.hive.apiary.id]">{{ i.hive.apiary.name }}</a></dd>
+      <dt>Health level</dt><dd><app-status-badge [value]="i.healthLevel" /></dd>
+      <dt>Notes</dt><dd>{{ i.notes || 'No notes' }}</dd>
+    </dl>
+  </section>
+}
