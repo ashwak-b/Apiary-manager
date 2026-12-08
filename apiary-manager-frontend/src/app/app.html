@@ -1,0 +1,17 @@
+<header class="topbar">
+  <a class="brand" routerLink="/">🐝 Apiary Manager</a>
+  <nav>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+    }
+  </nav>
+</header>
+
+<main class="container">
+  <!-- Global success message (set by forms/lists through NotificationService) -->
+  <app-alert type="success" [message]="notify.message()" [autoDismissMs]="4000" (dismissed)="notify.clear()" />
+  <router-outlet />
+</main>
+
+<footer class="footer">Apiary Manager © {{ year }} – Spring Boot + Angular</footer>

@@ -1,0 +1,67 @@
+<div class="page-head">
+  <h1>{{ editId() === null ? 'New inspection' : 'Edit inspection #' + editId() }}</h1>
+  <a class="btn" routerLink="/inspections">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (!loadFailed()) {
+  @if (hives().length === 0) {
+    <app-alert type="info" message="There is no living hive to inspect. Create a hive first." />
+    <a class="btn btn-primary" routerLink="/hives/new">Create a hive</a>
+  } @else {
+    <form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field" [class.invalid]="showErrors('hiveId')">
+        <label for="hive">Hive <span class="req">*</span></label>
+        <select id="hive" formControlName="hiveId">
+          <option [ngValue]="null" disabled>— Select a hive —</option>
+          @for (h of hives(); track h.id) {
+            <option [ngValue]="h.id">{{ h.code }} – {{ h.apiary.name }} ({{ h.status | enumLabel }})</option>
+          }
+        </select>
+        @if (showErrors('hiveId')) { <div class="error-msg">Please choose the inspected hive.</div> }
+        @if (editId() !== null) { <div class="hint">The hive of an existing inspection cannot be changed.</div> }
+      </div>
+
+      <div class="field" [class.invalid]="showErrors('inspectionDate')">
+        <label for="date">Inspection date <span class="req">*</span></label>
+        <input id="date" type="date" formControlName="inspectionDate" [max]="today" />
+        @if (showErrors('inspectionDate')) {
+          @let e = form.controls.inspectionDate.errors;
+          @if (e?.['required']) { <div class="error-msg">Inspection date is required.</div> }
+          @if (e?.['future']) { <div class="error-msg">The date cannot be in the future.</div> }
+        }
+      </div>
+
+      <div class="field" [class.invalid]="showErrors('healthLevel')">
+        <label for="health">Health level <span class="req">*</span></label>
+        <select id="health" formControlName="healthLevel">
+          <option [ngValue]="null" disabled>— Select —</option>
+          @for (l of levels; track l) {
+            <option [ngValue]="l">{{ l | enumLabel }}</option>
+          }
+        </select>
+        @if (showErrors('healthLevel')) { <div class="error-msg">Health level is required.</div> }
+        @if (willWeakenHive()) {
+          <div class="hint">⚠️ A POOR result on an active hive will automatically mark the hive as WEAK.</div>
+        }
+      </div>
+
+      <div class="field" [class.invalid]="showErrors('notes')">
+        <label for="notes">Notes</label>
+        <textarea id="notes" rows="4" formControlName="notes" placeholder="Brood pattern, queen seen, varroa…"></textarea>
+        <div class="hint">{{ form.controls.notes.value.length }} / 255</div>
+        @if (showErrors('notes')) { <div class="error-msg">Notes cannot exceed 255 characters.</div> }
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : editId() === null ? 'Record inspection' : 'Save changes' }}
+        </button>
+        <a class="btn" routerLink="/inspections">Cancel</a>
+      </div>
+    </form>
+  }
+}

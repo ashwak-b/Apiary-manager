@@ -1,0 +1,52 @@
+<div class="page-head">
+  <h1>Inspections</h1>
+  <a class="btn btn-primary" routerLink="/inspections/new">+ New inspection</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+<div class="toolbar">
+  <label>
+    Search
+    <input type="search" placeholder="Hive code or notes…" [(ngModel)]="search" />
+  </label>
+  <label>
+    Health level
+    <select [(ngModel)]="health">
+      <option value="">All levels</option>
+      @for (l of levels; track l) {
+        <option [value]="l">{{ l | enumLabel }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading inspections…</p>
+} @else if (filtered().length === 0) {
+  <p class="empty-state">No inspection found.</p>
+} @else {
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Hive</th><th>Apiary</th><th>Health</th><th>Notes</th><th></th></tr></thead>
+      <tbody>
+        @for (i of filtered(); track i.id) {
+          <tr [ngStyle]="{ 'font-weight': i.healthLevel === 'POOR' ? '600' : 'normal' }">
+            <td>{{ i.inspectionDate | date: 'dd MMM yyyy' }}</td>
+            <td><a [routerLink]="['/hives', i.hive.id]">{{ i.hive.code }}</a></td>
+            <td>{{ i.hive.apiary.name }}</td>
+            <td><app-status-badge [value]="i.healthLevel" /></td>
+            <td>{{ i.notes ? (i.notes.length > 40 ? i.notes.slice(0, 40) + '…' : i.notes) : '—' }}</td>
+            <td class="actions">
+              <a class="btn btn-sm" [routerLink]="['/inspections', i.id]">Details</a>
+              <a class="btn btn-sm" [routerLink]="['/inspections', i.id, 'edit']">Edit</a>
+              <button type="button" class="btn btn-sm btn-danger" [disabled]="deletingId() === i.id" (click)="remove(i)">
+                {{ deletingId() === i.id ? 'Deleting…' : 'Delete' }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -1,0 +1,49 @@
+<div class="page-head">
+  <h1>Beekeepers</h1>
+  <a class="btn btn-primary" routerLink="/beekeepers/new">+ New beekeeper</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+<div class="toolbar">
+  <label>
+    Search
+    <input type="search" placeholder="Name or email…" [(ngModel)]="search" />
+  </label>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading beekeepers…</p>
+} @else {
+  @if (filtered().length === 0) {
+    <p class="empty-state">
+      {{ search ? 'No beekeeper matches "' + search + '".' : 'No beekeeper yet.' }}
+    </p>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>#</th><th>Full name</th><th>Email</th><th>Phone</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (b of filtered(); track b.id; let i = $index) {
+            <tr>
+              <td>{{ i + 1 }}</td>
+              <td><a [routerLink]="['/beekeepers', b.id]">{{ b.fullName | titlecase }}</a></td>
+              <td>{{ b.email | lowercase }}</td>
+              <td>{{ b.phone ?? '—' }}</td>
+              <td class="actions">
+                <a class="btn btn-sm" [routerLink]="['/beekeepers', b.id]">Details</a>
+                <a class="btn btn-sm" [routerLink]="['/beekeepers', b.id, 'edit']">Edit</a>
+                <button type="button" class="btn btn-sm btn-danger" [disabled]="deletingId() === b.id" (click)="remove(b)">
+                  {{ deletingId() === b.id ? 'Deleting…' : 'Delete' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">{{ filtered().length }} of {{ beekeepers().length }} beekeeper(s)</p>
+  }
+}

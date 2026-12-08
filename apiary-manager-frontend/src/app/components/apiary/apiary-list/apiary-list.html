@@ -1,0 +1,51 @@
+<div class="page-head">
+  <h1>Apiaries</h1>
+  <a class="btn btn-primary" routerLink="/apiaries/new">+ New apiary</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+<div class="toolbar">
+  <label>
+    Search
+    <input type="search" placeholder="Name, location, beekeeper…" [(ngModel)]="search" />
+  </label>
+  <label>
+    Near flora (server query)
+    <select [(ngModel)]="floraName" (ngModelChange)="load()">
+      <option value="">Any flora</option>
+      @for (f of floraOptions(); track f.id) {
+        <option [value]="f.name">{{ f.name }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading apiaries…</p>
+} @else if (filtered().length === 0) {
+  <p class="empty-state">No apiary found.</p>
+} @else {
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Location</th><th>Beekeeper</th><th>Flora</th><th></th></tr></thead>
+      <tbody>
+        @for (a of filtered(); track a.id) {
+          <tr>
+            <td><a [routerLink]="['/apiaries', a.id]">{{ a.name }}</a></td>
+            <td>{{ a.location }}</td>
+            <td><a [routerLink]="['/beekeepers', a.beekeeper.id]">{{ a.beekeeper.fullName }}</a></td>
+            <td>{{ floraNames(a) }}</td>
+            <td class="actions">
+              <a class="btn btn-sm" [routerLink]="['/apiaries', a.id]">Details</a>
+              <a class="btn btn-sm" [routerLink]="['/apiaries', a.id, 'edit']">Edit</a>
+              <button type="button" class="btn btn-sm btn-danger" [disabled]="deletingId() === a.id" (click)="remove(a)">
+                {{ deletingId() === a.id ? 'Deleting…' : 'Delete' }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

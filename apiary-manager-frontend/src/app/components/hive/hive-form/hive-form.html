@@ -1,0 +1,67 @@
+<div class="page-head">
+  <h1>{{ editId() === null ? 'New hive' : 'Edit hive #' + editId() }}</h1>
+  <a class="btn" routerLink="/hives">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (!loadFailed()) {
+  @if (apiaries().length === 0) {
+    <app-alert type="info" message="You need at least one apiary before creating a hive." />
+    <a class="btn btn-primary" routerLink="/apiaries/new">Create an apiary</a>
+  } @else {
+    <form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field" [class.invalid]="showErrors('code')">
+        <label for="code">Code <span class="req">*</span></label>
+        <input id="code" formControlName="code" placeholder="e.g. H-001" />
+        @if (showErrors('code')) {
+          @let e = form.controls.code.errors;
+          @if (e?.['required'] || e?.['blank']) { <div class="error-msg">Hive code is required.</div> }
+          @if (e?.['pattern']) { <div class="error-msg">Only letters, digits, "-" and "_" are allowed.</div> }
+          @if (e?.['maxlength']) { <div class="error-msg">At most 30 characters.</div> }
+          @if (e?.['server']) { <div class="error-msg">{{ e?.['server'] }}</div> }
+        }
+        <div class="hint">Unique identifier, stored in uppercase.</div>
+      </div>
+
+      <div class="field">
+        <label for="status">Status <span class="req">*</span></label>
+        <select id="status" formControlName="status">
+          @for (s of statuses; track s) {
+            <option [ngValue]="s">{{ s | enumLabel }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field" [class.invalid]="showErrors('installDate')">
+        <label for="installDate">Install date</label>
+        <input id="installDate" type="date" formControlName="installDate" [max]="today" />
+        @if (showErrors('installDate')) {
+          <div class="error-msg">Install date cannot be in the future.</div>
+        }
+      </div>
+
+      <div class="field" [class.invalid]="showErrors('apiaryId')">
+        <label for="apiary">Apiary <span class="req">*</span></label>
+        <select id="apiary" formControlName="apiaryId">
+          <option [ngValue]="null" disabled>— Select an apiary —</option>
+          @for (a of apiaries(); track a.id) {
+            <option [ngValue]="a.id">{{ a.name }} – {{ a.location }}</option>
+          }
+        </select>
+        @if (showErrors('apiaryId')) {
+          <div class="error-msg">A hive must belong to an apiary.</div>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : editId() === null ? 'Create' : 'Save changes' }}
+        </button>
+        <a class="btn" routerLink="/hives">Cancel</a>
+      </div>
+    </form>
+  }
+}

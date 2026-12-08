@@ -1,0 +1,75 @@
+<div class="page-head">
+  <h1>{{ editId() === null ? 'New apiary' : 'Edit apiary #' + editId() }}</h1>
+  <a class="btn" routerLink="/apiaries">← Back to list</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (!loadFailed()) {
+  @if (beekeepers().length === 0) {
+    <app-alert type="info" message="You need at least one beekeeper before creating an apiary." />
+    <a class="btn btn-primary" routerLink="/beekeepers/new">Create a beekeeper</a>
+  } @else {
+    <form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field" [class.invalid]="showErrors('name')">
+        <label for="name">Name <span class="req">*</span></label>
+        <input id="name" formControlName="name" placeholder="e.g. Rucher du Cap Bon" />
+        @if (showErrors('name')) {
+          @let e = form.controls.name.errors;
+          @if (e?.['required'] || e?.['blank']) { <div class="error-msg">Apiary name is required.</div> }
+          @if (e?.['minlength']) { <div class="error-msg">At least 3 characters.</div> }
+          @if (e?.['maxlength']) { <div class="error-msg">At most 100 characters.</div> }
+          @if (e?.['server']) { <div class="error-msg">{{ e?.['server'] }}</div> }
+        }
+      </div>
+
+      <div class="field" [class.invalid]="showErrors('location')">
+        <label for="location">Location <span class="req">*</span></label>
+        <input id="location" formControlName="location" placeholder="e.g. Nabeul" />
+        @if (showErrors('location')) {
+          @let e = form.controls.location.errors;
+          @if (e?.['required'] || e?.['blank']) { <div class="error-msg">Location is required.</div> }
+          @if (e?.['minlength']) { <div class="error-msg">At least 2 characters.</div> }
+          @if (e?.['maxlength']) { <div class="error-msg">At most 150 characters.</div> }
+          @if (e?.['server']) { <div class="error-msg">{{ e?.['server'] }}</div> }
+        }
+      </div>
+
+      <div class="field" [class.invalid]="showErrors('beekeeperId')">
+        <label for="beekeeper">Beekeeper <span class="req">*</span></label>
+        <select id="beekeeper" formControlName="beekeeperId">
+          <option [ngValue]="null" disabled>— Select a beekeeper —</option>
+          @for (b of beekeepers(); track b.id) {
+            <option [ngValue]="b.id">{{ b.fullName }} ({{ b.email }})</option>
+          }
+        </select>
+        @if (showErrors('beekeeperId')) {
+          <div class="error-msg">An apiary must belong to a beekeeper.</div>
+        }
+      </div>
+
+      <div class="field">
+        <label>Surrounding flora</label>
+        <div class="checkbox-grid">
+          @for (f of floraOptions(); track f.id) {
+            <label [class.checked]="isFloraChecked(f.id)">
+              <input type="checkbox" [checked]="isFloraChecked(f.id)" (change)="toggleFlora(f.id, $any($event.target).checked)" />
+              {{ f.name }} <span class="muted">({{ f.bloomingSeason | enumLabel: '?' }})</span>
+            </label>
+          } @empty {
+            <span class="muted">No flora defined yet. <a routerLink="/flora/new">Add one</a></span>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : editId() === null ? 'Create' : 'Save changes' }}
+        </button>
+        <a class="btn" routerLink="/apiaries">Cancel</a>
+      </div>
+    </form>
+  }
+}

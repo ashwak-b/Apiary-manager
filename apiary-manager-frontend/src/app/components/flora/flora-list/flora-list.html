@@ -1,0 +1,49 @@
+<div class="page-head">
+  <h1>Flora</h1>
+  <a class="btn btn-primary" routerLink="/flora/new">+ New flora</a>
+</div>
+
+<app-alert [message]="error()" (dismissed)="error.set(null)" />
+
+<div class="toolbar">
+  <label>
+    Search
+    <input type="search" placeholder="Flora name…" [(ngModel)]="search" />
+  </label>
+  <label>
+    Blooming season
+    <select [(ngModel)]="season">
+      <option value="">All seasons</option>
+      @for (s of seasons; track s) {
+        <option [value]="s">{{ s | enumLabel }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading flora…</p>
+} @else if (filtered().length === 0) {
+  <p class="empty-state">No flora found.</p>
+} @else {
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Blooming season</th><th></th></tr></thead>
+      <tbody>
+        @for (f of filtered(); track f.id) {
+          <tr>
+            <td><a [routerLink]="['/flora', f.id]">{{ f.name }}</a></td>
+            <td>{{ seasonIcon(f.bloomingSeason) }} {{ f.bloomingSeason | enumLabel: 'Not specified' }}</td>
+            <td class="actions">
+              <a class="btn btn-sm" [routerLink]="['/flora', f.id]">Details</a>
+              <a class="btn btn-sm" [routerLink]="['/flora', f.id, 'edit']">Edit</a>
+              <button type="button" class="btn btn-sm btn-danger" [disabled]="deletingId() === f.id" (click)="remove(f)">
+                {{ deletingId() === f.id ? 'Deleting…' : 'Delete' }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
